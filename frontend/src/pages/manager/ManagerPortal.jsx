@@ -419,18 +419,19 @@ function MaterialsPage({ state, actions }) {
 function MechanicsPage({ state, actions }) {
   const [name,  setName]  = useState('');
   const [email, setEmail] = useState('');
-  const [pass,  setPass]  = useState('');
   const [idNum, setIdNum] = useState('');
   const [phone, setPhone] = useState('');
   const [spec,  setSpec]  = useState('Engine & Powertrain');
+  const [credentials, setCredentials] = useState(null);
   const specs = ['Engine & Powertrain','Brakes & Suspension','Electrical Systems','Body & Paint','AC & Climate','Transmission','General Mechanic'];
 
   const add = async () => {
-    if(!name||!email||!pass||!idNum||!phone){toast('All fields required','warn');return;}
+    if(!name||!email||!idNum||!phone){toast('All fields required','warn');return;}
     try {
-      await actions.addMechanic({name,email,password:pass,phone,idNumber:idNum,specialist:spec});
+      const result = await actions.addMechanic({name,email,phone,idNumber:idNum,specialist:spec});
       toast(`✅ ${name} added to the team`,'ok');
-      setName('');setEmail('');setPass('');setIdNum('');setPhone('');
+      setCredentials(result?.credentials ? result.credentials : { email });
+      setName('');setEmail('');setIdNum('');setPhone('');
     } catch(e){toast(e.message||'Failed to add mechanic','err');}
   };
 
@@ -453,21 +454,33 @@ function MechanicsPage({ state, actions }) {
               <div className="fgrp"><label className="flbl">Email</label><input className="finp" type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="mechanic@hams.et"/></div>
             </div>
             <div className="fg2">
-              <div className="fgrp"><label className="flbl">Password</label><input className="finp" type="password" value={pass} onChange={e=>setPass(e.target.value)} placeholder="••••••••"/></div>
               <div className="fgrp"><label className="flbl">ID Number</label><input className="finp" value={idNum} onChange={e=>setIdNum(e.target.value)} placeholder="ETH-1234"/></div>
+              <div className="fgrp"><label className="flbl">Phone</label><input className="finp" value={phone} onChange={e=>setPhone(e.target.value)} placeholder="+251 9XX XXX XXX"/></div>
             </div>
             <div className="fg2">
-              <div className="fgrp"><label className="flbl">Phone</label><input className="finp" value={phone} onChange={e=>setPhone(e.target.value)} placeholder="+251 9XX XXX XXX"/></div>
               <div className="fgrp"><label className="flbl">Specialist</label>
                 <select className="fsel" value={spec} onChange={e=>setSpec(e.target.value)}>
                   {specs.map(s=><option key={s}>{s}</option>)}
                 </select>
               </div>
+              <div className="fgrp"><label className="flbl">Login Credentials</label><div className="finp" style={{padding:'11px 12px',background:'rgba(0,0,0,.04)'}}>Email is used as username; password is generated automatically.</div></div>
             </div>
             <button className="btn btn-primary btn-full" onClick={add}>
               <svg width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
               Add Mechanic
             </button>
+            {credentials && (
+              <div className="card" style={{marginTop:18,background:'rgba(0,255,136,.08)',border:'1px solid rgba(0,255,136,.25)'}}>
+                <div className="card-head"><span className="card-title">Mechanic Login</span></div>
+                <div className="card-body" style={{padding:'14px 18px'}}>
+                  <p className="xs t3" style={{marginBottom:10}}>Share these credentials with the new mechanic:</p>
+                  <div className="flex gap8" style={{flexWrap:'wrap'}}>
+                    <div className="chip chip-pending" style={{padding:'10px 12px'}}><strong>Username</strong><br/>{credentials.email}</div>
+                    <div className="chip chip-pending" style={{padding:'10px 12px'}}><strong>Password</strong><br/>{credentials.password}</div>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         </div>
         <div className="card">

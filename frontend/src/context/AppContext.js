@@ -97,7 +97,7 @@ export function AppProvider({ children }) {
     loadNotifications: useCallback(async ()  => { const r = await notificationAPI.getAll(); set('notifications', r.notifications); }, []),
 
     /* ── MECHANICS ── */
-    addMechanic:    useCallback(async (d)  => { const r = await mechanicAPI.add(d);     add('mechanics', r.mechanic); }, []),
+    addMechanic:    useCallback(async (d)  => { const r = await mechanicAPI.add(d); add('mechanics', r.mechanic); return r; }, []),
     removeMechanic: useCallback(async (id) => { await mechanicAPI.remove(id);            del('mechanics', id); }, []),
 
     /* ── VEHICLES ── */

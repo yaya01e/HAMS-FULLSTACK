@@ -76,6 +76,7 @@ input,select,textarea{font-family:var(--fbody)}
 .topbar{height:62px;background:rgba(3,10,24,.88);backdrop-filter:blur(18px);border-bottom:1px solid var(--border);
   display:flex;align-items:center;padding:0 28px;gap:14px;position:sticky;top:0;z-index:50}
 .topbar-title{font-family:var(--fhead);font-size:10px;font-weight:700;color:var(--txt3);letter-spacing:3px;text-transform:uppercase}
+.topbar-subtitle{font-size:13px;color:var(--txt2);margin-top:4px}
 .topbar-right{margin-left:auto;display:flex;align-items:center;gap:10px}
 .topbar-name{font-size:13px;color:var(--txt2);font-weight:600}
 .avatar{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;border:2px solid rgba(0,229,255,.3)}

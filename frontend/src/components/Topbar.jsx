@@ -1,7 +1,10 @@
-export default function Topbar({ title, role, userName, avatarLetter, avatarStyle, badgeStyle, unreadCount, onNotifClick }) {
+export default function Topbar({ title, subtitle, role, userName, avatarLetter, avatarStyle, badgeStyle, unreadCount, onNotifClick }) {
   return (
     <div className="topbar">
-      <span className="topbar-title">{title}</span>
+      <div>
+        <span className="topbar-title">{title}</span>
+        {subtitle && <div className="topbar-subtitle">{subtitle}</div>}
+      </div>
       <span className="badge badge-online">● ONLINE</span>
       <span className="badge" style={badgeStyle}>{role}</span>
       <div className="topbar-right">

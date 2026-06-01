@@ -3,6 +3,15 @@ const Mechanic = require('../models/Mechanic');
 
 const MECH_COLORS = ['#0066ff','#00ff88','#a855f7','#00e5ff','#ff6a00','#ffc947','#ff2d55'];
 
+const generatePassword = (len = 8) => {
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+  let pw = '';
+  for (let i = 0; i < len; i += 1) {
+    pw += chars[Math.floor(Math.random() * chars.length)];
+  }
+  return pw;
+};
+
 // @route GET /api/mechanics  (manager)
 const getAllMechanics = async (req, res, next) => {
   try {
@@ -15,23 +24,28 @@ const getAllMechanics = async (req, res, next) => {
 const addMechanic = async (req, res, next) => {
   try {
     const { name, email, password, phone, idNumber, specialist } = req.body;
-    if (!name || !email || !password || !phone || !idNumber || !specialist)
+    if (!name || !email || !phone || !idNumber || !specialist)
       return res.status(400).json({ success: false, message: 'All fields are required' });
 
     const existing = await User.findOne({ email });
     if (existing) return res.status(400).json({ success: false, message: 'Email already registered' });
 
+    const generatedPassword = password || generatePassword(10);
     const count = await Mechanic.countDocuments();
     const color = MECH_COLORS[count % MECH_COLORS.length];
     const avatar = name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase();
 
-    const user = await User.create({ name, email, password, role: 'mechanic', phone });
+    const user = await User.create({ name, email, password: generatedPassword, role: 'mechanic', phone });
     const mechanic = await Mechanic.create({
       userId: user._id, idNumber, specialist, phone,
       avatar, color, joined: new Date().toISOString().slice(0, 7),
     });
 
-    res.status(201).json({ success: true, mechanic: { ...mechanic.toObject(), user: user.toJSON() } });
+    res.status(201).json({
+      success: true,
+      mechanic: { ...mechanic.toObject(), user: user.toJSON() },
+      credentials: { email: user.email, password: generatedPassword },
+    });
   } catch (err) { next(err); }
 };
 

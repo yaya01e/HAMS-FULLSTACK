@@ -19,6 +19,13 @@ const NAV = [
 const TITLES = { tasks:'MY TASKS', detail:'TASK DETAIL', materials:'MATERIAL REQUESTS', notepad:'NOTEPAD' };
 const ALL_STATUSES = ['Pending','In Progress','Awaiting Parts','Testing','Completed'];
 
+const greetingText = (name) => {
+  const firstName = name?.split(' ')[0] || 'there';
+  const hour = new Date().getHours();
+  const prefix = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+  return `${prefix}, ${firstName}`;
+};
+
 export default function MechanicPortal() {
   const { state, actions } = useApp();
   const navigate = useNavigate();
@@ -36,6 +43,13 @@ export default function MechanicPortal() {
   useEffect(() => { actions.loadAll('mechanic'); }, []); // eslint-disable-line
 
   const logout = () => { actions.logout(); navigate('/'); };
+
+  const greetingText = (name) => {
+    const firstName = name?.split(' ')[0] || 'there';
+    const hour = new Date().getHours();
+    const prefix = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+    return `${prefix}, ${firstName}`;
+  };
 
   const selectTask = (t) => { setSelectedTask(t); setPage('detail'); };
 
@@ -72,7 +86,7 @@ export default function MechanicPortal() {
       <Sidebar items={NAV} active={page} onNav={setPage} logoLetter="M"
         logoStyle={{background:'linear-gradient(135deg,#cc4400,var(--orange))'}} bottomItems={bottomNav}/>
       <div className="app-main">
-        <Topbar title={TITLES[page]} role="MECHANIC" userName={user?.name}
+        <Topbar title={TITLES[page]} subtitle={greetingText(user?.name)} role="MECHANIC" userName={user?.name}
           avatarLetter={user?.name?.split(' ').map(x=>x[0]).join('')}
           avatarStyle={{background:'linear-gradient(135deg,#cc4400,var(--orange))'}}
           badgeStyle={{borderColor:'rgba(255,106,0,.4)',color:'var(--orange)',background:'rgba(255,106,0,.07)'}}
@@ -81,7 +95,7 @@ export default function MechanicPortal() {
         {/* ── MY TASKS ── */}
         {page==='tasks' && (
           <div className="page">
-            <div className="ph"><h1>My Assigned Tasks</h1><p>All jobs assigned to you. Click to view full details.</p></div>
+            <div className="ph"><h1>{greetingText(user?.name)}</h1><p>Here are your assigned jobs for today. Stay focused and keep the garage moving.</p></div>
             <div className="stats">
               {[
                 {val:myTasks.length,                                        lbl:'Total Assigned',  ico:'📋',sc:'var(--cyan)'},
